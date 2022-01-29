@@ -1,8 +1,8 @@
 import bs4.element
 from datetime import datetime
 from typing import List
-from modules.types import Bet
-from modules.errors import SportNotImplementedError
+from modules.bet_types import Bet
+from modules.bet_errors import SportNotImplementedError
 import requests
 from bs4 import BeautifulSoup
 

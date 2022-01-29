@@ -1,13 +1,15 @@
 '''Questo modulo gestisce lo scraping delle scommesse da William Hills.'''
 from time import sleep as wait
+from datetime import datetime, date
+from bet_types import Bet
+from bet_errors import SportNotImplementedError
 from webdriver_manager.chrome import ChromeDriverManager
 from selenium.webdriver.chrome.service import Service
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from modules.types import Bet
-from modules.errors import SportNotImplementedError
+
 
 
 class WilliamHill:
@@ -42,14 +44,14 @@ class WilliamHill:
             odds = bet.find_elements(By.CLASS_NAME, 'betbutton__odds')
             name: str = bet_name[0].text + " " + bet_name[1].text
             if len(odds) < 2 or odds[0].text == '' or odds[1].text == '' or name == '': continue
-            parsed_list.append(Bet(name, [odds[0].text, odds[1].text], start_time))
+            parsed_list.append(Bet(name, [odds[0].text, odds[1].text], start_time, ''))
         return parsed_list
 
     def get_football_quotes(self) -> list[Bet]:
         '''Questa funzione raccoglie le quotazioni da William Hills per football'''
         # ? Ora raccolgo tutti i bet, che sono i settimanali + quelli tra 7+ giorni,
         tabs: list[str] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'future']
-
+        # tabs: list[str] = ['monday']
         def get_tab_matches(tab: str) -> list[Bet]:
             '''Questa funzione raccoglie tutti i match da una tab specifica'''
             self.driver.get(
@@ -59,9 +61,22 @@ class WilliamHill:
                 (By.XPATH, '//div[contains(@data-test-id, "CollapsibleContent")]')))
             last_date: str = ""
             parsed_matches: list[Bet] = []
+            # ? Dobbiamo riscrivere il mese da italiano ad inglese all'interno di last_date
+            months_it_to_en: dict(str, str) = {
+                'Gen': 'Jan',
+                'Mag': 'May',
+                'Giu': 'Jun',
+                'Lug': 'Jul',
+                'Ago': 'Aug',
+                'Set': 'Sep',
+                'Ott': 'Oct',
+                'Dic': 'Dec',
+            }
             for section in sections:
                 first_head = section.find_element(By.CLASS_NAME, "sp-o-market--heading")
                 last_date = first_head.find_element(By.CLASS_NAME, "sp-o-market__header-clock").text
+                for key, value in months_it_to_en.items(): last_date = last_date.replace(key, value)
+                last_date = ':'.join([last_date, str(date.today().year)])
                 while True:
                     try:
                         sibling = first_head.find_element(By.XPATH, 'following-sibling::*')
@@ -70,9 +85,13 @@ class WilliamHill:
                         odds: list = sibling.find_elements(By.CLASS_NAME, "sp-betbutton")
                         odd_values: list[str] = []
                         for odd in odds: odd_values.append(odd.find_element(By.TAG_NAME, "span").text)
+                        parsed_datetime: datetime = datetime.strptime(
+                            ('-'.join([last_date, time])).split(',')[1].strip(),
+                            '%d %b:%Y-%H:%M'
+                        )
                         # ? Se arriva fino a qui senza eccezioni allora è una scommessa, quindi la salvo
                         if len(odd_values) > 0 and name != '' and time != '' and last_date != '':
-                            parsed_matches.append(Bet(name, odd_values, ' '.join([last_date, time])))
+                            parsed_matches.append(Bet(name, odd_values, parsed_datetime, ''))
                         first_head = sibling
                     except:
                         try:
@@ -80,6 +99,8 @@ class WilliamHill:
                             new_date = sibling.find_element(By.CLASS_NAME, "sp-o-market__header-clock").text
                             # ? Si tratta di un header, quindi raccolgo la nuova data e passo avanti
                             if new_date != '': last_date = new_date
+                            for key, value in months_it_to_en.items(): last_date = last_date.replace(key, value)
+                            last_date = ':'.join([last_date, str(date.today().year)])
                             first_head = sibling
                         except:
                             # ? Se si entra qui significa che sono finite tutte le scommesse
