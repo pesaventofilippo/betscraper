@@ -35,16 +35,33 @@ class WilliamHill:
         '''Questa funzione raccoglie le quotazioni da William Hills per tennis'''
         self.driver.get('https://sports.williamhill.it/betting/it-it/tennis/matches/competition/future')
         wait(0.5)
+        months_it_to_en: dict(str, str) = {
+            'gen': 'Jan',
+            'feb': 'Feb',
+            'mar': 'Mar',
+            'apr': 'Apr',
+            'mag': 'May',
+            'giu': 'Jun',
+            'lug': 'Jul',
+            'ago': 'Aug',
+            'set': 'Sep',
+            'ott': 'Oct',
+            'nov': 'Nov',
+            'dic': 'Dec',
+        }
         bets_list = WebDriverWait(self.driver, 10).until(
             EC.visibility_of_any_elements_located((By.CLASS_NAME, 'event')))
         parsed_list: list[Bet] = []
         for bet in bets_list:
             start_time = bet.find_element(By.TAG_NAME, 'time').text
+            start_time = '-'.join([str(date.today().year), start_time])
+            for key,value in months_it_to_en.items(): start_time = start_time.replace(key, value)
+            parsed_datetime: datetime = datetime.strptime(start_time, '%Y-%d %b %H:%M')
             bet_name = bet.find_elements(By.CLASS_NAME, 'btmarket__link-name')
             odds = bet.find_elements(By.CLASS_NAME, 'betbutton__odds')
             name: str = bet_name[0].text + " " + bet_name[1].text
             if len(odds) < 2 or odds[0].text == '' or odds[1].text == '' or name == '': continue
-            parsed_list.append(Bet(name, [odds[0].text, odds[1].text], start_time, ''))
+            parsed_list.append(Bet(name, [odds[0].text, odds[1].text], parsed_datetime, ''))
         return parsed_list
 
     def get_football_quotes(self) -> list[Bet]:
@@ -123,7 +140,7 @@ class WilliamHill:
 def main() -> None:
     '''Questa è la funzione principale che gestisce lo scraping dei dati da William Hill'''
     wh: WilliamHill = WilliamHill()
-    quotes: list[Bet] = wh.get_quotes('football')
+    quotes: list[Bet] = wh.get_quotes('tennis')
     for quote in quotes: print(quote)
     return
 
