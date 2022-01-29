@@ -90,7 +90,7 @@ class Bwin:
 
 if __name__ == '__main__':
     bwin = Bwin()
-    bets = bwin.get_quotes("basketball")
+    bets = bwin.get_quotes("football")
     print(len(bets))
-    for bet in bets[:20]:
+    for bet in bets[-20:]:
         print(bet)
