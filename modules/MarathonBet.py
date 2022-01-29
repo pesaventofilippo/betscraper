@@ -62,7 +62,7 @@ class MarathonBet:
             quotes = self._get_quotes(match)
             date = self._get_date(match)
             link = self._base_url + self._get_link(match)
-            result.append(Bet(f"{names[0]} v {names[1]}", quotes, date.strftime("%d/%m/%Y, %H:%M"), link))
+            result.append(Bet(f"{names[0]} v {names[1]}", quotes, date, link))
 
         return result
 
