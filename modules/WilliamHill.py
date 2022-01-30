@@ -1,4 +1,4 @@
-'''Questo modulo gestisce lo scraping delle scommesse da William Hills.'''
+"""Questo modulo gestisce lo scraping delle scommesse da William Hills."""
 from time import sleep as wait
 from datetime import datetime, date
 from bet_types import Bet
@@ -13,15 +13,15 @@ from selenium.webdriver.support import expected_conditions as EC
 
 
 class WilliamHill:
-    '''Questa è la classe che gestisce lo scraping dei dati da William Hill'''
+    """Questa è la classe che gestisce lo scraping dei dati da William Hill"""
 
     def __init__(self) -> None:
-        '''Questo è il costruttore della classe WilliamHill'''
+        """Questo è il costruttore della classe WilliamHill"""
         self.serv = Service(ChromeDriverManager().install())
         self.driver = webdriver.Chrome(service=self.serv)
 
     def _underscore_it_month_to_en(self, text: str) -> str:
-        '''Questa funzione converte i mesi in inglese'''
+        """Questa funzione converte i mesi in inglese"""
         months_it_to_en: dict(str, str) = {
             'gen': 'Jan',
             'feb': 'Feb',
@@ -40,7 +40,7 @@ class WilliamHill:
         return text
     
     def _capitalized_it_month_to_en(self, text: str) -> str:
-        '''Questa funzione converte i mesi in inglese'''
+        """Questa funzione converte i mesi in inglese"""
         months_it_to_en: dict(str, str) = {
             'Gen': 'Jan',
             'Mag': 'May',
@@ -55,7 +55,7 @@ class WilliamHill:
         return text
 
     def get_quotes(self, sport: str) -> list[Bet]:
-        '''Questa funzione raccoglie le quotazioni da William Hills'''
+        """Questa funzione raccoglie le quotazioni da William Hills"""
         sport_to_fun: dict(str, function) = {
             'tennis': self.get_tennis_quotes,
             'football': self.get_football_quotes,
@@ -66,7 +66,7 @@ class WilliamHill:
         return sport_to_fun[sport]()
 
     def get_tennis_quotes(self) -> list[Bet]:
-        '''Questa funzione raccoglie le quotazioni da William Hills per tennis'''
+        """Questa funzione raccoglie le quotazioni da William Hills per tennis"""
         self.driver.get('https://sports.williamhill.it/betting/it-it/tennis/matches/competition/today')
         wait(0.5)
         events = WebDriverWait(self.driver, 10).until(
@@ -88,12 +88,12 @@ class WilliamHill:
         return parsed_list
 
     def get_football_quotes(self) -> list[Bet]:
-        '''Questa funzione raccoglie le quotazioni da William Hills per football'''
+        """Questa funzione raccoglie le quotazioni da William Hills per football"""
         # ? Ora raccolgo tutti i bet, che sono i settimanali + quelli tra 7+ giorni,
         # tabs: list[str] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'future']
         tabs: list[str] = ['today']
         def get_tab_matches(tab: str) -> list[Bet]:
-            '''Questa funzione raccoglie tutti i match da una tab specifica'''
+            """Questa funzione raccoglie tutti i match da una tab specifica"""
             self.driver.get(
                 f'https://sports.williamhill.it/betting/it-it/football/matches/competition/{tab}/esito-finale-1x2')
             wait(0.5)
@@ -142,7 +142,7 @@ class WilliamHill:
         return parsed_list
 
     def get_basketball_quotes(self) -> list[Bet]:
-        '''Questa funzione raccoglie le quotazioni da William Hills per basketball'''
+        """Questa funzione raccoglie le quotazioni da William Hills per basketball"""
         self.driver.get("https://sports.williamhill.it/betting/it-it/pallacanestro/matches/competition/today")
         wait(0.5)
         events = WebDriverWait(self.driver, 10).until(EC.visibility_of_any_elements_located(
@@ -164,12 +164,12 @@ class WilliamHill:
         return parsed_list
 
     def __del__(self) -> None:
-        '''Questo è il distruttore della classe WilliamHill'''
+        """Questo è il distruttore della classe WilliamHill"""
         self.driver.close()
 
 
 def main() -> None:
-    '''Questa è la funzione principale che gestisce lo scraping dei dati da William Hill'''
+    """Questa è la funzione principale che gestisce lo scraping dei dati da William Hill"""
     wh: WilliamHill = WilliamHill()
     quotes: list[Bet] = wh.get_quotes('basketball')
     for quote in quotes: print(quote)

@@ -1,5 +1,3 @@
-import json
-
 from modules.bet_errors import SportNotImplementedError, TokenNotFoundError
 from modules.bet_types import Bet
 from urllib.parse import urlencode
