@@ -45,7 +45,10 @@ class BetFair:
 
         for match in matches:
             name = " v ".join(self._get_names(match))
-            odds = self._get_odds(match)
+            try:
+                odds = self._get_odds(match)
+            except:
+                continue
             link = self._get_link(match)
             date = self._get_date(match)
 

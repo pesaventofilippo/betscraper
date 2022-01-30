@@ -14,7 +14,7 @@ class Bet:
 
     def __str__(self) -> str:
         """Questo metodo ritorna una stringa che rappresenta l'oggetto"""
-        return str(f"Bet: [{self.name}, {' : '.join(map(str, self.odds))}] Starting at: {str(self.start_time)}\n{self.link}")
+        return str(f"Bet: [{self.name}, {' : '.join(map(str, self.odds))}] Starting at: {str(self.start_time)} from {self.website}\n{self.link}")
 
     def __eq__(self, other) -> bool:
         """Questo metodo ritorna True se i token sono uguali"""
@@ -30,7 +30,7 @@ class Bet:
         return (len(self.get_token()) > 1
                 and len(self.odds) > 1
                 and self.start_time is not None
-                and self.start_time > datetime.now()
+                # and self.start_time > datetime.now()
                 and self.link is not None
                 and self.sport is not None
                 and self.website is not None

@@ -3,10 +3,11 @@ from modules.bet_types import Bet
 from datetime import datetime
 from Levenshtein import distance, ratio
 
+
 def affinity(first: Bet, second: Bet) -> float:
     """Questa funzione ritorna un valore di affinità tra due oggetti della classe Bet"""
-    if first != second: return 0.0 # ? Se hanno date diverse, o sport diversi, è impossibile sia un match
-    if first == second: return 1.0 # ? Se sono identici, sono un match
+    if first != second: return 0.0  # ? Se hanno date diverse, o sport diversi, è impossibile sia un match
+    if first == second: return 1.0  # ? Se sono identici, sono un match
     aff: float = 0.2
     first_token: list[str] = first.get_token()
     second_token: list[str] = second.get_token()
@@ -21,6 +22,7 @@ def affinity(first: Bet, second: Bet) -> float:
     aff += uguali / ((first_token_len + second_token_len) / 2)
     return min(aff, 1.0)
 
+
 def get_affine(total_bets: list[list[Bet]]):
     affine_dict = {}
     affine = []
@@ -31,7 +33,7 @@ def get_affine(total_bets: list[list[Bet]]):
         for y in x:
             bets.append(y)
 
-    for i in range(len(bets)-1):
+    for i in range(len(bets) - 1):
         if i in checked: continue
         for j in range(i, len(bets)):
             if bets[i].website == bets[j].website: continue
@@ -47,6 +49,7 @@ def get_affine(total_bets: list[list[Bet]]):
         affine.append(affine_dict[key])
     return affine
 
+
 def get_matches(first: list[Bet], second: list[Bet]) -> list:
     """Questa funzione ritorna una lista di coppie di oggetti della classe Bet che sono match"""
     if len(first) == 0 or len(second) == 0: return []
@@ -61,6 +64,7 @@ def get_matches(first: list[Bet], second: list[Bet]) -> list:
         matches.append([bet1, match[0]])
     return matches
 
+
 def get_matches_general(bets_lists: list[list[Bet]]) -> list:
     """Questa funzione ritorna una lista di coppie di oggetti della classe Bet che sono match"""
     for bets in bets_lists:
@@ -69,26 +73,36 @@ def get_matches_general(bets_lists: list[list[Bet]]) -> list:
 
     return
 
+
+def money(quotes):
+    money = []
+    for x in quotes:
+        money.append(x.money)
+
+
 def get_profitous_matches(bets: list[list[Bet]]) -> list:
     """Questa funzione ritorna una lista di n-uple di Bet profittevoli con profitto massimo"""
     result = []
     for similar_bets in bets:
-        optimal_bets=[]
+        optimal_bets = []
         for idx in range(len(similar_bets[0].odds)):
-            similar_bets.sort(key=lambda x: x.odds[idx], reverse=True)
-            optimal_bets.append(similar_bets[0])
-        if sum(1/optimal_bets[x].odds[x] for x in range(len(optimal_bets))) < 1:
+            optimal_bets.append(max(similar_bets, key=lambda x: x.odds[idx]))
+        print(sum(1 / optimal_bets[x].odds[x] for x in range(len(optimal_bets))))
+        print([optimal_bets[x].odds[x] for x in range(len(optimal_bets))])
+        if sum(1 / optimal_bets[x].odds[x] for x in range(len(optimal_bets))) < 1:
             result.append(optimal_bets)
     return result
 
+
 def main() -> None:
     """Questo è un metodo di prova delle funzionalità di questo modulo"""
-    bet: Bet = Bet('Hopper James v Nava Emilio', [1.2, 2.5], datetime(2020, 1, 1, 0, 0, 0), 'link', 'football', 'WilliamHill')
-    bet2: Bet = Bet('Nadal Djokovic', [1.4, 1.8], datetime(2020, 1, 1, 0, 0, 0), 'link', 'football', 'WilliamHill')
-    bet3: Bet = Bet('Rafael Nadal Novak Djokovic', [1.4, 1.8], datetime(2020, 1, 1, 0, 0, 0), 'link', 'football', 'WilliamHill')
+    bet: Bet = Bet('Nishioka  Yoshihito v Stricker  Dominic Stephan', [1.2, 2.5], datetime(2020, 1, 1, 0, 0, 0), 'link', 'football',
+                   'WilliamHill')
+    bet2: Bet = Bet('Yoshihito Nishioka (JPN) - Denis Istomin (UZB)', [1.4, 1.8], datetime(2020, 1, 1, 0, 0, 0), 'link', 'football', 'WilliamHill')
     print("BetVSBet2: ", affinity(bet, bet2))
     print("Bet2VSBet3: ", affinity(bet2, bet3))
     return
+
 
 if __name__ == '__main__':
     main()

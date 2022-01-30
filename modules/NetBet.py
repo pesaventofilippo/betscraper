@@ -62,7 +62,8 @@ class NetBet:
 
 if __name__ == '__main__':
     netbet = NetBet()
-    bets = netbet.get_quotes("basketball")
+    bets = netbet.get_quotes("tennis")
     print(len(bets))
     for bet in bets:
-        print(bet)
+        if "nishioka" in bet.name.lower():
+            print(bet)

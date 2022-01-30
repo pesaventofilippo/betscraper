@@ -80,7 +80,7 @@ class Bwin:
                     for option in market["options"]:
                         quotes.append(float(option["price"]["odds"]))
 
-            b = Bet(name, quotes, startTime, "", "football","giocodigitale")
+            b = Bet(name, quotes, startTime, "", "football","bwin")
             if b.check_integrity():
                 bets.append(b)
         return bets
@@ -96,7 +96,7 @@ class Bwin:
                 if market["isMain"]:
                     for option in market["results"]:
                         quotes.append(option["odds"])
-            b = Bet(name, quotes, startTime, "", "tennis","giocodigitale")
+            b = Bet(name, quotes, startTime, "", "tennis","bwin")
             if b.check_integrity():
                 bets.append(b)
         return bets
