@@ -20,21 +20,8 @@ class WilliamHill:
         self.serv = Service(ChromeDriverManager().install())
         self.driver = webdriver.Chrome(service=self.serv)
 
-    def get_quotes(self, sport: str) -> list[Bet]:
-        '''Questa funzione raccoglie le quotazioni da William Hills'''
-        sport_to_fun: dict(str, function) = {
-            'tennis': self.get_tennis_quotes,
-            'football': self.get_football_quotes,
-            'basketball': self.get_basketball_quotes,
-        }
-        if sport not in sport_to_fun:
-            raise SportNotImplementedError(f"Lo sport {sport} non è supportato")
-        return sport_to_fun[sport]()
-
-    def get_tennis_quotes(self) -> list[Bet]:
-        '''Questa funzione raccoglie le quotazioni da William Hills per tennis'''
-        self.driver.get('https://sports.williamhill.it/betting/it-it/tennis/matches/competition/future')
-        wait(0.5)
+    def _underscore_it_month_to_en(self, text: str) -> str:
+        '''Questa funzione converte i mesi in inglese'''
         months_it_to_en: dict(str, str) = {
             'gen': 'Jan',
             'feb': 'Feb',
@@ -49,27 +36,62 @@ class WilliamHill:
             'nov': 'Nov',
             'dic': 'Dec',
         }
-        bets_list = WebDriverWait(self.driver, 10).until(
+        for key, value in months_it_to_en.items(): text = text.replace(key, value)
+        return text
+    
+    def _capitalized_it_month_to_en(self, text: str) -> str:
+        '''Questa funzione converte i mesi in inglese'''
+        months_it_to_en: dict(str, str) = {
+            'Gen': 'Jan',
+            'Mag': 'May',
+            'Giu': 'Jun',
+            'Lug': 'Jul',
+            'Ago': 'Aug',
+            'Set': 'Sep',
+            'Ott': 'Oct',
+            'Dic': 'Dec',
+        }
+        for key, value in months_it_to_en.items(): text = text.replace(key, value)
+        return text
+
+    def get_quotes(self, sport: str) -> list[Bet]:
+        '''Questa funzione raccoglie le quotazioni da William Hills'''
+        sport_to_fun: dict(str, function) = {
+            'tennis': self.get_tennis_quotes,
+            'football': self.get_football_quotes,
+            'basketball': self.get_basketball_quotes,
+        }
+        if sport not in sport_to_fun:
+            raise SportNotImplementedError(f"Lo sport {sport} non è supportato")
+        return sport_to_fun[sport]()
+
+    def get_tennis_quotes(self) -> list[Bet]:
+        '''Questa funzione raccoglie le quotazioni da William Hills per tennis'''
+        self.driver.get('https://sports.williamhill.it/betting/it-it/tennis/matches/competition/today')
+        wait(0.5)
+        events = WebDriverWait(self.driver, 10).until(
             EC.visibility_of_any_elements_located((By.CLASS_NAME, 'event')))
         parsed_list: list[Bet] = []
-        for bet in bets_list:
-            start_time: str = bet.find_element(By.TAG_NAME, 'time').text
-            start_time = '-'.join([str(date.today().year), start_time])
-            for key,value in months_it_to_en.items(): start_time = start_time.replace(key, value)
-            parsed_datetime: datetime = datetime.strptime(start_time, '%Y-%d %b %H:%M')
-            bet_name: list = bet.find_elements(By.CLASS_NAME, 'btmarket__link-name')
-            odds: list = bet.find_elements(By.CLASS_NAME, 'betbutton__odds')
-            link: str = bet.find_element(By.CLASS_NAME, 'btmarket__name--featured').get_attribute('href')
-            name: str = bet_name[0].text + " " + bet_name[1].text
-            if len(odds) < 2 or odds[0].text == '' or odds[1].text == '' or name == '': continue
-            parsed_list.append(Bet(name, [odds[0].text, odds[1].text], parsed_datetime, link))
+        for event in events:
+            try:
+                date: str = event.get_attribute('data-startdatetime')
+                parsed_date: datetime = datetime.strptime(date.split('+')[0], '%Y-%m-%dT%H:%M:%S')
+                name: str = event.find_elements(By.CLASS_NAME, "btmarket__link-name")[1].text
+                odds_buttons: list = event.find_elements(By.TAG_NAME, "button")
+                link: str = event.find_element(By.TAG_NAME, "a").get_attribute('href')
+                odds: list[str] = []
+                for odd in odds_buttons: odds.append(str(odd.text))
+                if len(odds) < 2 or odds[0] == '' or odds[1] == '' or name == '': continue
+                parsed_list.append(Bet(name, odds, parsed_date, link))
+            except:
+                pass
         return parsed_list
 
     def get_football_quotes(self) -> list[Bet]:
         '''Questa funzione raccoglie le quotazioni da William Hills per football'''
         # ? Ora raccolgo tutti i bet, che sono i settimanali + quelli tra 7+ giorni,
-        tabs: list[str] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'future']
-        # tabs: list[str] = ['today']
+        # tabs: list[str] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'future']
+        tabs: list[str] = ['today']
         def get_tab_matches(tab: str) -> list[Bet]:
             '''Questa funzione raccoglie tutti i match da una tab specifica'''
             self.driver.get(
@@ -79,21 +101,10 @@ class WilliamHill:
                 (By.XPATH, '//div[contains(@data-test-id, "CollapsibleContent")]')))
             last_date: str = ""
             parsed_matches: list[Bet] = []
-            # ? Dobbiamo riscrivere il mese da italiano ad inglese all'interno di last_date
-            months_it_to_en: dict(str, str) = {
-                'Gen': 'Jan',
-                'Mag': 'May',
-                'Giu': 'Jun',
-                'Lug': 'Jul',
-                'Ago': 'Aug',
-                'Set': 'Sep',
-                'Ott': 'Oct',
-                'Dic': 'Dec',
-            }
             for section in sections:
                 first_head = section.find_element(By.CLASS_NAME, "sp-o-market--heading")
                 last_date = first_head.find_element(By.CLASS_NAME, "sp-o-market__header-clock").text
-                for key, value in months_it_to_en.items(): last_date = last_date.replace(key, value)
+                last_date = self._capitalized_it_month_to_en(last_date)
                 last_date = ':'.join([last_date, str(date.today().year)])
                 while True:
                     try:
@@ -118,7 +129,7 @@ class WilliamHill:
                             new_date = sibling.find_element(By.CLASS_NAME, "sp-o-market__header-clock").text
                             # ? Si tratta di un header, quindi raccolgo la nuova data e passo avanti
                             if new_date != '': last_date = new_date
-                            for key, value in months_it_to_en.items(): last_date = last_date.replace(key, value)
+                            last_date = self._capitalized_it_month_to_en(last_date)
                             last_date = ':'.join([last_date, str(date.today().year)])
                             first_head = sibling
                         except:
@@ -132,7 +143,25 @@ class WilliamHill:
 
     def get_basketball_quotes(self) -> list[Bet]:
         '''Questa funzione raccoglie le quotazioni da William Hills per basketball'''
-        return []
+        self.driver.get("https://sports.williamhill.it/betting/it-it/pallacanestro/matches/competition/today")
+        wait(0.5)
+        events = WebDriverWait(self.driver, 10).until(EC.visibility_of_any_elements_located(
+            (By.CLASS_NAME, "event")))
+        parsed_list: list[Bet] = []
+        for event in events:
+            try:
+                date: str = event.get_attribute('data-startdatetime')
+                parsed_date: datetime = datetime.strptime(date.split('+')[0], '%Y-%m-%dT%H:%M:%S')
+                name: str = event.find_elements(By.CLASS_NAME, "btmarket__link-name")[1].text
+                odds_buttons: list = event.find_elements(By.TAG_NAME, "button")
+                link: str = event.find_element(By.TAG_NAME, "a").get_attribute('href')
+                odds: list[str] = []
+                for odd in odds_buttons: odds.append(str(odd.text))
+                if len(odds) < 2 or odds[0] == '' or odds[1] == '' or name == '': continue
+                parsed_list.append(Bet(name, odds, parsed_date, link))
+            except:
+                pass
+        return parsed_list
 
     def __del__(self) -> None:
         '''Questo è il distruttore della classe WilliamHill'''
@@ -142,7 +171,7 @@ class WilliamHill:
 def main() -> None:
     '''Questa è la funzione principale che gestisce lo scraping dei dati da William Hill'''
     wh: WilliamHill = WilliamHill()
-    quotes: list[Bet] = wh.get_quotes('tennis')
+    quotes: list[Bet] = wh.get_quotes('basketball')
     for quote in quotes: print(quote)
     return
 
