@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 import re
 
 @dataclass
@@ -23,14 +23,19 @@ class Bet:
 
     def __ne__(self, other) -> bool:
         """Questo metodo ritorna True se i token sono diversi"""
-        return (self.start_time.hour != other.start_time.hour or self.sport != other.sport)
+        return ((not self._check_similar_datetimes(other)) or self.sport != other.sport)
+
+    def _check_similar_datetimes(self, other) -> bool:
+        """"Questo metodo ritorna True se le date/orari delle due partite sono simili"""
+        return (self.start_time < other.start_time + timedelta(minutes=30)
+                and self.start_time > other.start_time - timedelta(minutes=30))
 
     def check_integrity(self) -> bool:
         """Questo metodo controlla l'integrità dell'oggetto"""
         return (len(self.get_token()) > 1
                 and len(self.odds) > 1
                 and self.start_time is not None
-                # and self.start_time > datetime.now()
+                and self.start_time > datetime.now()
                 and self.link is not None
                 and self.sport is not None
                 and self.website is not None
@@ -41,7 +46,7 @@ class Bet:
         print(str(self))
     
     def get_token(self) -> list[str]:
-        """"Questo metodo """
+        """"Questo metodo ritorna la lista di token associata all'oggetto Bet"""
         r = re.compile(r'\w\.')
         r1 = re.compile(r'\([A-Z]+\)')
         # remove all matches from the string
