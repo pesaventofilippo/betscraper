@@ -57,8 +57,8 @@ class Bwin:
             skip=0,
             take=10000,
             sortBy="Tags",
-            ffrom=now.strftime("%Y-%m-%dT23:00:00.000Z"),
-            to=(now + timedelta(days=1)).strftime("%Y-%m-%dT23:00:00.000Z"),
+            ffrom=now.strftime("%Y-%m-%dT%H:%M:00.000Z"),
+            to=(now + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:00.000Z"),
         )
         bets = []
         for fixture in ret["fixtures"]:
@@ -92,5 +92,6 @@ if __name__ == '__main__':
     bwin = Bwin()
     bets = bwin.get_quotes("football")
     print(len(bets))
-    for bet in bets[-20:]:
-        print(bet)
+    for bet in bets:
+        if "Sampdoria" in bet.name:
+            print(bet)

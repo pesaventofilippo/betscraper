@@ -82,7 +82,7 @@ class MarathonBet:
         bd = self._request_page("https://www.marathonbet.it/en/betting/e-Sports+-+1895085")
         return self._scrape_sport(bd)
 
-    def get_quotes(self, sport: str) -> List[dict]:
+    def get_quotes(self, sport: str) -> List[Bet]:
         if sport not in self._sport_to_function:
             raise SportNotImplementedError("Sport not supported")
 
@@ -94,7 +94,8 @@ class MarathonBet:
 
 if __name__ == '__main__':
     mb = MarathonBet()
-    quotes = mb.get_quotes("esports")
+    quotes = mb.get_quotes("football")
     print(len(quotes))
-    for quote in quotes[:20]:
-        print(quote)
+    for quote in quotes:
+        if quote.start_time.hour == 12 and quote.start_time.minute == 00:
+            print(quote)
