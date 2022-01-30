@@ -9,7 +9,7 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-
+from selenium.webdriver.chrome.options import Options as ChromeOptions
 
 
 class WilliamHill:
@@ -17,8 +17,16 @@ class WilliamHill:
 
     def __init__(self) -> None:
         """Questo è il costruttore della classe WilliamHill"""
+        options = ChromeOptions()
+        options.add_argument('--headless')
+        options.page_load_strategy = "none"
+        chrome_prefs = {}
+        options.experimental_options["prefs"] = chrome_prefs
+        chrome_prefs["profile.default_content_settings"] = {"images": 2}
+        chrome_prefs["profile.managed_default_content_settings"] = {"images": 2}
+
         self.serv = Service(ChromeDriverManager().install())
-        self.driver = webdriver.Chrome(service=self.serv)
+        self.driver = webdriver.Chrome(service=self.serv, options=options)
 
     def _underscore_it_month_to_en(self, text: str) -> str:
         """Questa funzione converte i mesi in inglese"""
@@ -188,10 +196,11 @@ def main() -> None:
     wh: WilliamHill = WilliamHill()
     quotes: list[Bet] = wh.get_quotes('football')
     for quote in quotes:
-        print("Bet:")
+        print("------------------------------------------------------")
         print(quote)
-        print("Token:")
+        print("Token: ", end="")
         quote.print_token()
+        print("------------------------------------------------------")
     return
 
 
