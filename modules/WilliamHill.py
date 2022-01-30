@@ -1,8 +1,8 @@
 """Questo modulo gestisce lo scraping delle scommesse da William Hills."""
 from time import sleep as wait
-from datetime import datetime, date
-from bet_types import Bet
-from bet_errors import SportNotImplementedError
+from datetime import datetime, date, timedelta
+from modules.bet_types import Bet
+from modules.bet_errors import SportNotImplementedError
 from webdriver_manager.chrome import ChromeDriverManager
 from selenium.webdriver.chrome.service import Service
 from selenium import webdriver
@@ -75,14 +75,19 @@ class WilliamHill:
         for event in events:
             try:
                 date: str = event.get_attribute('data-startdatetime')
-                parsed_date: datetime = datetime.strptime(date.split('+')[0], '%Y-%m-%dT%H:%M:%S')
+                parsed_date: datetime = datetime.strptime(date.split('+')[0], '%Y-%m-%dT%H:%M:%S') + timedelta(hours=1)
                 name: str = event.find_elements(By.CLASS_NAME, "btmarket__link-name")[1].text
                 odds_buttons: list = event.find_elements(By.TAG_NAME, "button")
                 link: str = event.find_element(By.TAG_NAME, "a").get_attribute('href')
-                odds: list[str] = []
-                for odd in odds_buttons: odds.append(str(odd.text))
-                if len(odds) < 2 or odds[0] == '' or odds[1] == '' or name == '': continue
-                parsed_list.append(Bet(name, odds, parsed_date, link))
+                odds: list[float] = []
+                odd_err: bool = False
+                for odd in odds_buttons:
+                    if odd.text == '': odd_err = True
+                if odd_err: continue
+                for odd in odds_buttons: odds.append(float(odd.text))
+                if len(odds) < 2 or name == '': continue
+                if Bet(name, odds, parsed_date, link, 'tennis', 'WilliamHill').check_integrity():
+                    parsed_list.append(Bet(name, odds, parsed_date, link, 'tennis', 'WilliamHill'))
             except:
                 pass
         return parsed_list
@@ -113,15 +118,20 @@ class WilliamHill:
                         link: str = sibling.find_elements(By.TAG_NAME, 'a')[0].get_attribute('href')
                         name: str = sibling.find_element(By.CLASS_NAME, "sp-betName").text
                         odds: list = sibling.find_elements(By.CLASS_NAME, "sp-betbutton")
-                        odd_values: list[str] = []
-                        for odd in odds: odd_values.append(odd.find_element(By.TAG_NAME, "span").text)
+                        odd_values: list[float] = []
+                        odd_err: bool = False
+                        for odd in odds:
+                            if odd.find_element(By.TAG_NAME, 'span').text == '': odd_err = True
+                        if odd_err: continue
+                        for odd in odds: odd_values.append(float(odd.find_element(By.TAG_NAME, "span").text))
                         parsed_datetime: datetime = datetime.strptime(
                             ('-'.join([last_date, time])).split(',')[1].strip(),
                             '%d %b:%Y-%H:%M'
                         )
                         # ? Se arriva fino a qui senza eccezioni allora è una scommessa, quindi la salvo
                         if len(odd_values) > 0 and name != '' and time != '' and last_date != '':
-                            parsed_matches.append(Bet(name, odd_values, parsed_datetime, link))
+                            if Bet(name, odd_values, parsed_datetime, link, 'football', 'WilliamHill').check_integrity():
+                                parsed_matches.append(Bet(name, odd_values, parsed_datetime, link, 'football', 'WilliamHill'))
                         first_head = sibling
                     except:
                         try:
@@ -151,14 +161,19 @@ class WilliamHill:
         for event in events:
             try:
                 date: str = event.get_attribute('data-startdatetime')
-                parsed_date: datetime = datetime.strptime(date.split('+')[0], '%Y-%m-%dT%H:%M:%S')
+                parsed_date: datetime = datetime.strptime(date.split('+')[0], '%Y-%m-%dT%H:%M:%S') + timedelta(hours=1)
                 name: str = event.find_elements(By.CLASS_NAME, "btmarket__link-name")[1].text
                 odds_buttons: list = event.find_elements(By.TAG_NAME, "button")
                 link: str = event.find_element(By.TAG_NAME, "a").get_attribute('href')
-                odds: list[str] = []
-                for odd in odds_buttons: odds.append(str(odd.text))
-                if len(odds) < 2 or odds[0] == '' or odds[1] == '' or name == '': continue
-                parsed_list.append(Bet(name, odds, parsed_date, link))
+                odds: list[float] = []
+                odd_err: bool = False
+                for odd in odds_buttons:
+                    if odd.text == '': odd_err = True
+                if odd_err: continue
+                for odd in odds_buttons: odds.append(float(odd.text))
+                if len(odds) < 2 or name == '': continue
+                if Bet(name, odds, parsed_date, link, 'basketball', 'WilliamHill').check_integrity():
+                    parsed_list.append(Bet(name, odds, parsed_date, link, 'basketball', 'WilliamHill'))
             except:
                 pass
         return parsed_list
@@ -171,8 +186,12 @@ class WilliamHill:
 def main() -> None:
     """Questa è la funzione principale che gestisce lo scraping dei dati da William Hill"""
     wh: WilliamHill = WilliamHill()
-    quotes: list[Bet] = wh.get_quotes('basketball')
-    for quote in quotes: print(quote)
+    quotes: list[Bet] = wh.get_quotes('football')
+    for quote in quotes:
+        print("Bet:")
+        print(quote)
+        print("Token:")
+        quote.print_token()
     return
 
 

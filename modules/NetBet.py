@@ -12,6 +12,12 @@ class NetBet:
             "tennis": self._get_tennis_quotes,
             "basketball": self._get_basketball_quotes,
         }
+
+        self._sport_id_to_name = {
+            0: "football",
+            2: "basketball",
+            5: "tennis",
+        }
         self._base_api_url = "https://scommesse1.netbet.it"
 
     def _parse_sport(self, sport_id: int, main_market_id: int) -> List[Bet]:
@@ -30,10 +36,12 @@ class NetBet:
                     for market in match["scs"]:
                         if market["cs"] == main_market_id:
                             for quote in market["eqs"]:
-                                quotes.append(str(quote["q"] / 100))
+                                quotes.append(quote["q"] / 100)
                             break
-                    if len(quotes) > 0:
-                        bets.append(Bet(name, quotes, date, ""))
+
+                    b = Bet(name, quotes, date, "", self._sport_id_to_name[sport_id], "netbet")
+                    if b.check_integrity():
+                        bets.append(b) # TODO: Parse link
         return bets
 
     def _get_football_quotes(self) -> List[Bet]:

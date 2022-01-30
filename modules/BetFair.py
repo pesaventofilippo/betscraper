@@ -22,7 +22,7 @@ class BetFair:
 
     def _get_odds(self, element: bs4.element.Tag):
         correct_market = element.find_all('div', {'class': 'details-market'})[-1]
-        return [odd.text.strip() for odd in correct_market.find_all('a', {'class': 'com-bet-button'})]
+        return [float(odd.text.strip()) for odd in correct_market.find_all('a', {'class': 'com-bet-button'})]
 
     def _get_link(self, element: bs4.element.Tag):
         return self._base_url + element.find('a', {'class': 'event-link'})['href'].strip()
@@ -37,7 +37,7 @@ class BetFair:
 
         return datetime.now() + timedelta(minutes=int(date.get("data-countdown", "0")))
 
-    def _parse_sport(self, url: str):
+    def _parse_sport(self, url: str, sport_name: str):
         r = requests.get(url).text
         soup = BeautifulSoup(r, 'html.parser')
         bets = []
@@ -54,24 +54,24 @@ class BetFair:
                 continue
 
             # Ignora il match se le scommesse sono disabilitate
-            if len(odds) == 0:
-                continue
+            b = Bet(name, odds, date, link, sport_name, "betfair")
 
-            bets.append(Bet(name, odds, date, link))
+            if b.check_integrity():
+                bets.append(b)
 
         return bets
 
     def _get_football_quotes(self):
         base_url = 'https://www.betfair.it/sport/football'
-        return self._parse_sport(base_url)
+        return self._parse_sport(base_url, "football")
 
     def _get_tennis_quotes(self):
         base_url = 'https://www.betfair.it/sport/tennis'
-        return self._parse_sport(base_url)
+        return self._parse_sport(base_url, "tennis")
 
     def _get_basketball_quotes(self):
         base_url = 'https://www.betfair.it/sport/basketball'
-        return self._parse_sport(base_url)
+        return self._parse_sport(base_url, "basketball")
 
     def get_quotes(self, sport: str):
         if sport not in self._sport_to_function:

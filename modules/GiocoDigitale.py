@@ -57,8 +57,8 @@ class GiocoDigitale:
             skip=0,
             take=10000,
             sortBy="Tags",
-            ffrom=now.strftime("%Y-%m-%dT23:00:00.000Z"),
-            to=(now + timedelta(days=1)).strftime("%Y-%m-%dT23:00:00.000Z"),
+            ffrom=(now - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:00.000Z"),
+            to=(now + timedelta(hours=23)).strftime("%Y-%m-%dT%H:%M:00.000Z"),
         )
 
         return ret
@@ -69,13 +69,15 @@ class GiocoDigitale:
         for fixture in ret["fixtures"]:
             quotes = []
             name = fixture["name"]["value"]
-            startTime = datetime.strptime(fixture["startDate"], "%Y-%m-%dT%H:%M:%SZ")
+            startTime = datetime.strptime(fixture["startDate"], "%Y-%m-%dT%H:%M:%SZ") + timedelta(hours=1)
             for market in fixture["optionMarkets"]:
                 if market["isMain"]:
                     for option in market["options"]:
-                        quotes.append(option["price"]["odds"])
-            if len(quotes) > 0:
-                bets.append(Bet(name, quotes, startTime, ""))
+                        quotes.append(float(option["price"]["odds"]))
+
+            b = Bet(name, quotes, startTime, "", "football","giocodigitale")
+            if b.check_integrity():
+                bets.append(b)
         return bets
 
     def _get_tennis_quotes(self) -> List[Bet]:
@@ -84,13 +86,14 @@ class GiocoDigitale:
         for fixture in ret["fixtures"]:
             quotes = []
             name = fixture["name"]["value"]
-            startTime = datetime.strptime(fixture["startDate"], "%Y-%m-%dT%H:%M:%SZ")
+            startTime = datetime.strptime(fixture["startDate"], "%Y-%m-%dT%H:%M:%SZ") + timedelta(hours=1)
             for market in fixture["games"]:
                 if market["isMain"]:
                     for option in market["results"]:
                         quotes.append(option["odds"])
-            if len(quotes) > 0:
-                bets.append(Bet(name, quotes, startTime, ""))
+            b = Bet(name, quotes, startTime, "", "tennis","giocodigitale")
+            if b.check_integrity():
+                bets.append(b)
         return bets
 
     def _get_basketball_quotes(self) -> List[Bet]:

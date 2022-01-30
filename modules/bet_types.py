@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
-
+import re
 
 @dataclass
 class Bet:
@@ -9,11 +9,46 @@ class Bet:
     odds: list
     start_time: datetime
     link: str
+    sport: str
+    website: str
 
     def __str__(self) -> str:
         """Questo metodo ritorna una stringa che rappresenta l'oggetto"""
         return str(f"Bet: [{self.name}, {' : '.join(map(str, self.odds))}] Starting at: {str(self.start_time)}\n{self.link}")
 
+    def __eq__(self, other) -> bool:
+        """Questo metodo ritorna True se i token sono uguali"""
+        if type(other) is not Bet: raise TypeError("You can't compare a Bet with a different type")
+        return (self.get_token() == other.get_token() and not self.__ne__(other))
+
+    def __ne__(self, other) -> bool:
+        """Questo metodo ritorna True se i token sono diversi"""
+        return (self.start_time.hour != other.start_time.hour or self.sport != other.sport)
+
+    def check_integrity(self) -> bool:
+        """Questo metodo controlla l'integrità dell'oggetto"""
+        return (len(self.get_token()) > 1
+                and len(self.odds) > 1
+                and self.start_time is not None
+                and self.start_time > datetime.now()
+                and self.link is not None
+                and self.sport is not None
+                and self.website is not None
+        )
+
     def print_bet(self) -> None:
         """Questo metodo stampa l'oggetto"""
         print(str(self))
+    
+    def get_token(self) -> list[str]:
+        """"Questo metodo """
+        r = re.compile(r'\w\.')
+        r1 = re.compile(r'\([A-Z]+\)')
+        # remove all matches from the string
+        tokens: list[str] = r.sub('', self.name.replace("/", " ")).lower()# ? "N.Djokovic v R.Nadal" -> ["djokovic", "v", "nadal"]
+        tokens = r1.sub('', tokens).split(" ")
+        return list(filter(lambda x: len(x) > 3, tokens)) # ? ["djokovic", "v", "nadal"] -> ["djokovic", "nadal"]
+    
+    def print_token(self) -> None:
+        """Questo metodo stampa i token"""
+        print(self.get_token())

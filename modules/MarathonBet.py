@@ -20,7 +20,7 @@ class MarathonBet:
 
     def _get_quotes(self, element: bs4.element.Tag) -> List[str]:
         quotes = element.find_all("td", {"class": "price"})
-        return [quote.text.strip() for quote in quotes]
+        return [float(quote.text.strip()) for quote in quotes]
 
     def _get_names(self, element: bs4.element.Tag) -> List[str]:
         names = element.find_all("a", {"class": "member-link"})
@@ -31,12 +31,18 @@ class MarathonBet:
         return names["href"].strip()
 
     def _get_date(self, element: bs4.element.Tag) -> datetime:
-        date = element.find("td", {"class": "date"}).text.strip()
+        text_date = element.find("td", {"class": "date"}).text.strip()
+        now = datetime.now()
+        if text_date[2] == ":":
+            text_date = now.strftime("%d %b ") + text_date
 
-        if date[2] == ":":
-            date = datetime.now().strftime("%d %b ") + date
-
-        return datetime.strptime(date, "%d %b %H:%M")
+        date = datetime.strptime(text_date, "%d %b %H:%M")
+        if date.month < now.month:
+            date = date.replace(year=now.year + 1)
+        else:
+            date = date.replace(year=now.year)
+        
+        return date
 
     def _request_page(self, link: str) -> str:
         has_next_page = True
@@ -52,7 +58,7 @@ class MarathonBet:
 
         return full_body
 
-    def _scrape_sport(self, body: str) -> list[Bet]:
+    def _scrape_sport(self, body: str, sport: str) -> list[Bet]:
         soup = BeautifulSoup(body, "html.parser")
         matches = soup.find_all("div", {"class": "coupon-row"})
         result = []
@@ -62,25 +68,28 @@ class MarathonBet:
             quotes = self._get_quotes(match)
             date = self._get_date(match)
             link = self._base_url + self._get_link(match)
-            result.append(Bet(f"{names[0]} v {names[1]}", quotes, date, link))
+            b = Bet(f"{names[0]} v {names[1]}", quotes, date, link, sport, "marathonbet")
+
+            if b.check_integrity():
+                result.append(b)
 
         return result
 
     def _scrape_football(self):
         bd = self._request_page("https://www.marathonbet.it/en/popular/Football+-+11")
-        return self._scrape_sport(bd)
+        return self._scrape_sport(bd, "football")
 
     def _scrape_tennis(self):
         bd = self._request_page("https://www.marathonbet.it/en/popular/Tennis+-+2398")
-        return self._scrape_sport(bd)
+        return self._scrape_sport(bd, "tennis")
 
     def _scrape_basketball(self):
         bd = self._request_page("https://www.marathonbet.it/en/popular/Basketball+-+6")
-        return self._scrape_sport(bd)
+        return self._scrape_sport(bd, "basketball")
 
     def _scrape_esports(self):
         bd = self._request_page("https://www.marathonbet.it/en/betting/e-Sports+-+1895085")
-        return self._scrape_sport(bd)
+        return self._scrape_sport(bd, "esports")
 
     def get_quotes(self, sport: str) -> List[Bet]:
         if sport not in self._sport_to_function:
