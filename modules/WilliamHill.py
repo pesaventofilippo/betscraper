@@ -53,22 +53,23 @@ class WilliamHill:
             EC.visibility_of_any_elements_located((By.CLASS_NAME, 'event')))
         parsed_list: list[Bet] = []
         for bet in bets_list:
-            start_time = bet.find_element(By.TAG_NAME, 'time').text
+            start_time: str = bet.find_element(By.TAG_NAME, 'time').text
             start_time = '-'.join([str(date.today().year), start_time])
             for key,value in months_it_to_en.items(): start_time = start_time.replace(key, value)
             parsed_datetime: datetime = datetime.strptime(start_time, '%Y-%d %b %H:%M')
-            bet_name = bet.find_elements(By.CLASS_NAME, 'btmarket__link-name')
-            odds = bet.find_elements(By.CLASS_NAME, 'betbutton__odds')
+            bet_name: list = bet.find_elements(By.CLASS_NAME, 'btmarket__link-name')
+            odds: list = bet.find_elements(By.CLASS_NAME, 'betbutton__odds')
+            link: str = bet.find_element(By.CLASS_NAME, 'btmarket__name--featured').get_attribute('href')
             name: str = bet_name[0].text + " " + bet_name[1].text
             if len(odds) < 2 or odds[0].text == '' or odds[1].text == '' or name == '': continue
-            parsed_list.append(Bet(name, [odds[0].text, odds[1].text], parsed_datetime, ''))
+            parsed_list.append(Bet(name, [odds[0].text, odds[1].text], parsed_datetime, link))
         return parsed_list
 
     def get_football_quotes(self) -> list[Bet]:
         '''Questa funzione raccoglie le quotazioni da William Hills per football'''
         # ? Ora raccolgo tutti i bet, che sono i settimanali + quelli tra 7+ giorni,
         tabs: list[str] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'future']
-        # tabs: list[str] = ['monday']
+        # tabs: list[str] = ['today']
         def get_tab_matches(tab: str) -> list[Bet]:
             '''Questa funzione raccoglie tutti i match da una tab specifica'''
             self.driver.get(
@@ -98,6 +99,7 @@ class WilliamHill:
                     try:
                         sibling = first_head.find_element(By.XPATH, 'following-sibling::*')
                         time: str = sibling.find_element(By.CLASS_NAME, "sp-o-market__clock__time").text
+                        link: str = sibling.find_elements(By.TAG_NAME, 'a')[0].get_attribute('href')
                         name: str = sibling.find_element(By.CLASS_NAME, "sp-betName").text
                         odds: list = sibling.find_elements(By.CLASS_NAME, "sp-betbutton")
                         odd_values: list[str] = []
@@ -108,7 +110,7 @@ class WilliamHill:
                         )
                         # ? Se arriva fino a qui senza eccezioni allora è una scommessa, quindi la salvo
                         if len(odd_values) > 0 and name != '' and time != '' and last_date != '':
-                            parsed_matches.append(Bet(name, odd_values, parsed_datetime, ''))
+                            parsed_matches.append(Bet(name, odd_values, parsed_datetime, link))
                         first_head = sibling
                     except:
                         try:
