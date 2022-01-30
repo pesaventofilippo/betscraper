@@ -1,7 +1,7 @@
 '''Questo modulo gestisce tutti i metodi utilitari per manipolare gli oggetti della classe Bet'''
 from modules.bet_types import Bet
 from datetime import datetime
-from Levenshtein import distance, ratio
+from Levenshtein import ratio
 
 
 def affinity(first: Bet, second: Bet) -> float:
@@ -23,7 +23,7 @@ def affinity(first: Bet, second: Bet) -> float:
     return min(aff, 1.0)
 
 
-def get_affine(total_bets: list[list[Bet]]):
+def get_affine(total_bets: list[list[Bet]]) -> list[list[Bet]]:
     affine_dict = {}
     affine = []
     checked = []
@@ -32,7 +32,6 @@ def get_affine(total_bets: list[list[Bet]]):
     for x in total_bets:
         for y in x:
             bets.append(y)
-
     for i in range(len(bets) - 1):
         if i in checked: continue
         for j in range(i, len(bets)):
@@ -64,16 +63,6 @@ def get_matches(first: list[Bet], second: list[Bet]) -> list:
         matches.append([bet1, match[0]])
     return matches
 
-
-def get_matches_general(bets_lists: list[list[Bet]]) -> list:
-    """Questa funzione ritorna una lista di coppie di oggetti della classe Bet che sono match"""
-    for bets in bets_lists:
-        if len(bets) == 0: bets_lists.remove(bets)
-    if len(bets_lists) < 2: return []
-
-    return
-
-
 def money(quotes):
     money = []
     for x in quotes:
@@ -89,7 +78,7 @@ def get_profitous_matches(bets: list[list[Bet]]) -> list:
             optimal_bets.append(max(similar_bets, key=lambda x: x.odds[idx]))
         print(sum(1 / optimal_bets[x].odds[x] for x in range(len(optimal_bets))))
         print([optimal_bets[x].odds[x] for x in range(len(optimal_bets))])
-        if sum(1 / optimal_bets[x].odds[x] for x in range(len(optimal_bets))) < 1:
+        if sum(1 / optimal_bets[x].odds[x] for x in range(len(optimal_bets))) < 1.0:
             result.append(optimal_bets)
     return result
 
@@ -100,7 +89,7 @@ def main() -> None:
                    'WilliamHill')
     bet2: Bet = Bet('Yoshihito Nishioka (JPN) - Denis Istomin (UZB)', [1.4, 1.8], datetime(2020, 1, 1, 0, 0, 0), 'link', 'football', 'WilliamHill')
     print("BetVSBet2: ", affinity(bet, bet2))
-    print("Bet2VSBet3: ", affinity(bet2, bet3))
+    # print("Bet2VSBet3: ", affinity(bet2, bet3))
     return
 
 
