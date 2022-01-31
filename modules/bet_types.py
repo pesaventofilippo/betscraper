@@ -49,9 +49,13 @@ class Bet:
         """"Questo metodo ritorna la lista di token associata all'oggetto Bet"""
         r = re.compile(r'\w\.')
         r1 = re.compile(r'\([A-Z]+\)')
+        r2 = re.compile(r'\([^)]*\)')
+        r3 = re.compile(r'[a-zA-Z]-[0-9]+')
         # remove all matches from the string
         tokens: list[str] = r.sub('', self.name.replace("/", " ")).lower()# ? "N.Djokovic v R.Nadal" -> ["djokovic", "v", "nadal"]
-        tokens = r1.sub('', tokens).split(" ")
+        tokens = r1.sub('', tokens)
+        tokens = r2.sub('', tokens) # ? ["manchester", "united", "(u23)"] -> ["manchester", "united"]
+        tokens = r3.sub('', tokens).split(" ") # ? ["manchester", "united", "u-23"] -> ["manchester", "united"]
         return list(filter(lambda x: len(x) > 3, tokens)) # ? ["djokovic", "v", "nadal"] -> ["djokovic", "nadal"]
     
     def print_token(self) -> None:
