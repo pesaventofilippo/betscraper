@@ -1,5 +1,6 @@
 from modules.BetFair import BetFair
 from modules.Bwin import Bwin
+from modules.BetWay import BetWay
 from modules.GiocoDigitale import GiocoDigitale
 from modules.MarathonBet import MarathonBet
 from modules.NetBet import NetBet
