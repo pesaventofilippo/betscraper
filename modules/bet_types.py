@@ -10,11 +10,15 @@ class Bet:
     start_time: datetime
     link: str
     sport: str
+
+    # Mercati:
+    # [TAT, TAT-H, 1X2, SES, OU05, OU15, OU25, OU35, DC, 1TOU05, 1TOU15, HM, SB, 1SB, TMG, GHB, NSIM] -> WilliamHill
+    market: str
     website: str
 
     def __str__(self) -> str:
         """Questo metodo ritorna una stringa che rappresenta l'oggetto"""
-        return str(f"Bet: [{self.name}, {' : '.join(map(str, self.odds))}] Starting at: {str(self.start_time)} from {self.website}\n{self.link}")
+        return str(f"Bet: [{self.name}, {' : '.join(map(str, self.odds))}] on Market: {self.market} | Starting at: {str(self.start_time)} from {self.website}\n{self.link}")
 
     def __eq__(self, other) -> bool:
         """Questo metodo ritorna True se i token sono uguali"""
@@ -23,7 +27,7 @@ class Bet:
 
     def __ne__(self, other) -> bool:
         """Questo metodo ritorna True se i token sono diversi"""
-        return ((not self._check_similar_datetimes(other)) or self.sport != other.sport)
+        return ((not self._check_similar_datetimes(other)) or self.sport != other.sport or self.market != other.market)
 
     def _check_similar_datetimes(self, other) -> bool:
         """"Questo metodo ritorna True se le date/orari delle due partite sono simili"""
@@ -38,6 +42,7 @@ class Bet:
                 and self.start_time > datetime.now()
                 and self.link is not None
                 and self.sport is not None
+                and self.market is not None
                 and self.website is not None
         )
 
