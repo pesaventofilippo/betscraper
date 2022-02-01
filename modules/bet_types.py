@@ -48,6 +48,7 @@ class Bet:
         print(str(self))
     
     def get_token(self) -> list[str]:
+        forbidden_tokens = ["calcio"]
         """"Questo metodo ritorna la lista di token associata all'oggetto Bet"""
         r = re.compile(r'\w\.')
         r1 = re.compile(r'\([A-Z]+\)')
@@ -58,7 +59,7 @@ class Bet:
         tokens = r1.sub('', tokens)
         tokens = r2.sub('', tokens) # ? ["manchester", "united", "(u23)"] -> ["manchester", "united"]
         tokens = r3.sub('', tokens).split(" ") # ? ["manchester", "united", "u-23"] -> ["manchester", "united"]
-        return list(filter(lambda x: len(x) > 3, tokens)) # ? ["djokovic", "v", "nadal"] -> ["djokovic", "nadal"]
+        return list(filter(lambda x: len(x) > 3 and x not in forbidden_tokens, tokens)) # ? ["djokovic", "v", "nadal"] -> ["djokovic", "nadal"]
     
     def print_token(self) -> None:
         """Questo metodo stampa i token"""

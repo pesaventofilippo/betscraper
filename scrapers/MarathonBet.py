@@ -16,9 +16,16 @@ class MarathonBet:
             "esports": self._scrape_esports
         }
 
-        self._base_url = "https://www.marathonbet.it"
+        self._sport_to_query = {
+            "tennis": "Games",
+            "football": "Goals",
+            "basketball": "Points",
+        }
 
-    def _get_quotes(self, element: element.Tag) -> List[str]:
+        self._base_url = "https://www.marathonbet.it"
+        self._alphabet = "abcdefghijklmnopqrstuvwxyz"
+
+    def _get_quotes(self, element: element.Tag) -> List[float]:
         quotes = element.find_all("td", {"class": "price"})
         return [float(quote.text.strip()) for quote in quotes]
 
@@ -41,8 +48,45 @@ class MarathonBet:
             date = date.replace(year=now.year + 1)
         else:
             date = date.replace(year=now.year)
-        
+
         return date
+
+    def _get_uo(self, link: str, nome: str, sport: str, start_time: datetime) -> list[Bet]:
+        r = requests.get(link).text
+        soup = BeautifulSoup(r, "html.parser")
+        bets = []
+
+        for tab in soup.find_all("div", {"class": "market-inline-block-table-wrapper"}):
+            try:
+                name = tab.find("table", {"class": "market-table-name"}).text.strip()
+            except:
+                print("Primo continue name")
+                continue
+
+            if name != "Total " + self._sport_to_query[sport]:
+                print("Total " + self._sport_to_query[sport] + " != " + name)
+                print("Secondo continue name")
+                continue
+
+            container = tab.find("table", {"class": ""})
+            for odds in container.find_all("tr")[1:]:
+                if odds.text.strip().lower() in self._alphabet:
+                    break
+                for row in odds.find_all("tr"):
+                    odds = []
+                    uo = ""
+                    for cell in row.find_all("td"):
+                        text = cell.text.strip()
+                        odds.append(float(text.split(")")[1]))
+                        uo = text[1:].split(")")[0].replace(".", "")
+
+                    b = Bet(nome, odds, start_time, link, sport, "UO" + uo, "marathonbet")
+                    if b.check_integrity():
+                        bets.append(b)
+                    else:
+                        print(b)
+
+        return bets
 
     def _request_page(self, link: str) -> str:
         has_next_page = True
@@ -65,13 +109,20 @@ class MarathonBet:
 
         for match in matches:
             names = self._get_names(match)
-            quotes = self._get_quotes(match)
+
+            try:
+                quotes = self._get_quotes(match)
+            except ValueError:
+                continue
+
             date = self._get_date(match)
             link = self._base_url + self._get_link(match)
-            b = Bet(f"{names[0]} v {names[1]}", quotes, date, link, sport, "marathonbet")
+            b = Bet(f"{names[0]} v {names[1]}", quotes, date, link, sport, "1X2", "marathonbet")
 
             if b.check_integrity():
                 result.append(b)
+
+            # result.extend(self._get_uo(link, f"{names[0]} v {names[1]}", sport, date))
 
         return result
 
@@ -104,7 +155,6 @@ class MarathonBet:
 if __name__ == '__main__':
     mb = MarathonBet()
     quotes = mb.get_quotes("football")
+    # for quote in quotes:
+    #     print(quote)
     print(len(quotes))
-    for quote in quotes:
-        if quote.start_time.hour == 12 and quote.start_time.minute == 00:
-            print(quote)

@@ -41,6 +41,8 @@ class WilliamHill:
         self.driver = webdriver.Chrome(service=self.serv, options=self.options)
         bets: list[Bet] = sport_to_fun[sport]()
         self.driver.close()
+        self.serv.stop()
+        print("William Hill: Scraping completato")
         return bets
 
     def get_tennis_quotes(self) -> list[Bet]:

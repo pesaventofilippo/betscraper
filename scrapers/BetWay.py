@@ -23,7 +23,8 @@ class BetWay:
         }
 
         self._options = ChromeOptions()
-        self._options.add_argument('--headless')
+        # self._options.add_argument('--headless')
+        self._options.add_argument('--start-maximized')
         chrome_prefs = dict()
         chrome_prefs["profile.default_content_settings"] = {"images": 2}
         chrome_prefs["profile.managed_default_content_settings"] = {"images": 2}
@@ -48,8 +49,9 @@ class BetWay:
 
         self._driver = webdriver.Chrome(service=Service(ChromeDriverManager().install()), options=self._options)
         self._driver.get(f"https://betway.it/it/sports/lve/{sport if sport != 'football' else 'soccer'}")
-        collapsable: WebElement = WebDriverWait(self._driver, 5).until(
-            EC.visibility_of_any_elements_located((By.CLASS_NAME, 'inplayScreenContent')))[0]  # inplayScreenContent
+        time.sleep(.5)
+        collapsable: WebElement = WebDriverWait(self._driver, 10).until(
+            EC.presence_of_all_elements_located((By.CLASS_NAME, 'inplayScreenContent')))[0]  # inplayScreenContent
 
         time.sleep(1)
         self._driver.find_element(By.CLASS_NAME, 'cookiePolicyAcceptButton').click()

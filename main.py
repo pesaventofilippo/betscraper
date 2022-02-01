@@ -7,25 +7,30 @@ def main() -> None:
     '''Questo è il main del progetto'''
     scrapers = [
         WilliamHill(),
+        BetWay(),
         Bwin(),
         MarathonBet(),
-        BetFair(),
         GiocoDigitale(),
         NetBet(),
+        BetFair(),
         # Bet365(),
-        # Betway(),
     ]
 
-    quotes = [scraper.get_quotes("football") for scraper in scrapers]
+    quotes = []
+    for scraper in scrapers:
+        try:
+            quotes.append(scraper.get_quotes("football"))
+        except:
+            quotes.append(scraper.get_quotes("football"))
+
     affine = get_affine(quotes)
 
-    
     for a in affine:
         print(f"--------------------{len(a)}----------------------------------")
         for i in a:
             print(f"{i}\n")
         print("-------------------------------------------------------------")
-    
+
     profitous = get_profitous_matches(affine)
     for x in profitous:
         print("Profit opportunity:")
