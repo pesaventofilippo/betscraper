@@ -20,16 +20,14 @@ class WilliamHill:
 
     def __init__(self) -> None:
         """Questo è il costruttore della classe WilliamHill"""
-        options = ChromeOptions()
-        options.add_argument('--headless')
-        options.page_load_strategy = "none"
-        chrome_prefs = {}
-        options.experimental_options["prefs"] = chrome_prefs
-        chrome_prefs["profile.default_content_settings"] = {"images": 2}
-        chrome_prefs["profile.managed_default_content_settings"] = {"images": 2}
-
+        self.options = ChromeOptions()
+        self.options.add_argument('--headless')
+        self.options.page_load_strategy = "none"
+        self.chrome_prefs = {}
+        self.options.experimental_options["prefs"] = self.chrome_prefs
+        self.chrome_prefs["profile.default_content_settings"] = {"images": 2}
+        self.chrome_prefs["profile.managed_default_content_settings"] = {"images": 2}
         self.serv = Service(ChromeDriverManager().install())
-        self.driver = webdriver.Chrome(service=self.serv, options=options)
 
     def get_quotes(self, sport: str) -> list[Bet]:
         """Questa funzione raccoglie le quotazioni da William Hills"""
@@ -40,7 +38,10 @@ class WilliamHill:
         }
         if sport not in sport_to_fun:
             raise SportNotImplementedError(f"Lo sport {sport} non è supportato")
-        return sport_to_fun[sport]()
+        self.driver = webdriver.Chrome(service=self.serv, options=self.options)
+        bets: list[Bet] = sport_to_fun[sport]()
+        self.driver.close()
+        return bets
 
     def get_tennis_quotes(self) -> list[Bet]:
         """Questa funzione raccoglie le quotazioni da William Hills per tennis"""
@@ -190,10 +191,6 @@ class WilliamHill:
             except:
                 pass
         return parsed_list
-
-    def __del__(self) -> None:
-        """Questo è il distruttore della classe WilliamHill"""
-        self.driver.close()
 
 
 def main() -> None:
