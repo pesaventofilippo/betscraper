@@ -11,6 +11,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 
 from modules.bet_types import Bet
+from modules.helpers import it_month_to_en
 from modules.bet_errors import SportNotImplementedError
 
 
@@ -30,40 +31,6 @@ class WilliamHill:
         self.serv = Service(ChromeDriverManager().install())
         self.driver = webdriver.Chrome(service=self.serv, options=options)
 
-    def _underscore_it_month_to_en(self, text: str) -> str:
-        """Questa funzione converte i mesi in inglese"""
-        months_it_to_en: dict(str, str) = {
-            'gen': 'Jan',
-            'feb': 'Feb',
-            'mar': 'Mar',
-            'apr': 'Apr',
-            'mag': 'May',
-            'giu': 'Jun',
-            'lug': 'Jul',
-            'ago': 'Aug',
-            'set': 'Sep',
-            'ott': 'Oct',
-            'nov': 'Nov',
-            'dic': 'Dec',
-        }
-        for key, value in months_it_to_en.items(): text = text.replace(key, value)
-        return text
-    
-    def _capitalized_it_month_to_en(self, text: str) -> str:
-        """Questa funzione converte i mesi in inglese"""
-        months_it_to_en: dict(str, str) = {
-            'Gen': 'Jan',
-            'Mag': 'May',
-            'Giu': 'Jun',
-            'Lug': 'Jul',
-            'Ago': 'Aug',
-            'Set': 'Sep',
-            'Ott': 'Oct',
-            'Dic': 'Dec',
-        }
-        for key, value in months_it_to_en.items(): text = text.replace(key, value)
-        return text
-
     def get_quotes(self, sport: str) -> list[Bet]:
         """Questa funzione raccoglie le quotazioni da William Hills"""
         sport_to_fun: dict(str, function) = {
@@ -79,7 +46,7 @@ class WilliamHill:
         """Questa funzione raccoglie le quotazioni da William Hills per tennis"""
         # markets: list[str] = ['headlinemarket', 'set-betting', '1st-set-betting', 'total-match-games', 'game-handicap-betting', 'number-of-sets-in-match']
         markets: list[str] = ['headlinemarket']
-        bet_markets: dict(str, str) = {
+        bet_markets: dict[str, str] = {
             'headlinemarket': 'HM',
             'set-betting': 'SB',
             '1st-set-betting': '1SB',
@@ -155,7 +122,7 @@ class WilliamHill:
             for section in sections:
                 first_head = section.find_element(By.CLASS_NAME, "sp-o-market--heading")
                 last_date = first_head.find_element(By.CLASS_NAME, "sp-o-market__header-clock").text
-                last_date = self._capitalized_it_month_to_en(last_date)
+                last_date = it_month_to_en(last_date, capitalized=True)
                 last_date = ':'.join([last_date, str(date.today().year)])
                 while True:
                     try:
@@ -185,7 +152,7 @@ class WilliamHill:
                             new_date = sibling.find_element(By.CLASS_NAME, "sp-o-market__header-clock").text
                             # ? Si tratta di un header, quindi raccolgo la nuova data e passo avanti
                             if new_date != '': last_date = new_date
-                            last_date = self._capitalized_it_month_to_en(last_date)
+                            last_date = it_month_to_en(last_date, capitalized=True)
                             last_date = ':'.join([last_date, str(date.today().year)])
                             first_head = sibling
                         except:
