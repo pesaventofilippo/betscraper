@@ -5,4 +5,5 @@ from scrapers.Bwin import Bwin
 from scrapers.GiocoDigitale import GiocoDigitale
 from scrapers.MarathonBet import MarathonBet
 from scrapers.NetBet import NetBet
+# from scrapers.UniBet import UniBet
 from scrapers.WilliamHill import WilliamHill

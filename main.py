@@ -1,5 +1,6 @@
 '''Questo è il file principale del progetto'''
 from modules import *
+from scrapers import *
 
 
 def main() -> None:

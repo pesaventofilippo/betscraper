@@ -2,8 +2,8 @@ import requests
 from bs4 import BeautifulSoup, element
 from datetime import datetime, timedelta
 
-from modules.bet_errors import SportNotImplementedError
 from modules.bet_types import Bet
+from modules.bet_errors import SportNotImplementedError
 
 
 class BetFair:
@@ -57,7 +57,7 @@ class BetFair:
                 continue
 
             # Ignora il match se le scommesse sono disabilitate
-            b = Bet(name, odds, date, link, sport_name, "betfair")
+            b = Bet(name, odds, date, link, sport_name, "1X2", "betfair")
 
             if b.check_integrity():
                 bets.append(b)
