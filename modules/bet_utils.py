@@ -1,7 +1,7 @@
 '''Questo modulo gestisce tutti i metodi utilitari per manipolare gli oggetti della classe Bet'''
-from modules.bet_types import Bet
 from datetime import datetime
 from Levenshtein import ratio
+from modules.bet_types import Bet
 
 
 def affinity(first: Bet, second: Bet) -> float:

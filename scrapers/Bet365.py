@@ -1,15 +1,17 @@
 """Questo modulo gestisce lo scraping delle scommesse da Bet365."""
 from time import sleep as wait
 from datetime import datetime, date
-from modules.bet_types import Bet
-from modules.bet_errors import SportNotImplementedError
+
+from selenium import webdriver
 from webdriver_manager.chrome import ChromeDriverManager
 from selenium.webdriver.chrome.service import Service
-from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.chrome.options import Options as ChromeOptions
+
+from modules.bet_types import Bet
+from modules.bet_errors import SportNotImplementedError
 
 
 class Bet365:

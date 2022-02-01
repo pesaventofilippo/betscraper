@@ -1,10 +1,10 @@
-import bs4.element
-from datetime import datetime
+import requests
 from typing import List
+from datetime import datetime
+from bs4 import BeautifulSoup, element
+
 from modules.bet_types import Bet
 from modules.bet_errors import SportNotImplementedError
-import requests
-from bs4 import BeautifulSoup
 
 
 class MarathonBet:
@@ -18,19 +18,19 @@ class MarathonBet:
 
         self._base_url = "https://www.marathonbet.it"
 
-    def _get_quotes(self, element: bs4.element.Tag) -> List[str]:
+    def _get_quotes(self, element: element.Tag) -> List[str]:
         quotes = element.find_all("td", {"class": "price"})
         return [float(quote.text.strip()) for quote in quotes]
 
-    def _get_names(self, element: bs4.element.Tag) -> List[str]:
+    def _get_names(self, element: element.Tag) -> List[str]:
         names = element.find_all("a", {"class": "member-link"})
         return [name.text.replace(',', '').strip() for name in names]
 
-    def _get_link(self, element: bs4.element.Tag) -> str:
+    def _get_link(self, element: element.Tag) -> str:
         names = element.find("a", {"class": "member-link"})
         return names["href"].strip()
 
-    def _get_date(self, element: bs4.element.Tag) -> datetime:
+    def _get_date(self, element: element.Tag) -> datetime:
         text_date = element.find("td", {"class": "date"}).text.strip()
         now = datetime.now()
         if text_date[2] == ":":

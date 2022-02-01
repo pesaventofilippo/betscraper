@@ -1,9 +1,9 @@
-from modules.bet_errors import SportNotImplementedError
-from datetime import datetime, timedelta
-from modules.bet_types import Bet
-from bs4 import BeautifulSoup
-import bs4.element
 import requests
+from bs4 import BeautifulSoup, element
+from datetime import datetime, timedelta
+
+from modules.bet_errors import SportNotImplementedError
+from modules.bet_types import Bet
 
 
 class BetFair:
@@ -16,18 +16,18 @@ class BetFair:
 
         self._base_url = 'https://www.betfair.it'
 
-    def _get_names(self, element: bs4.element.Tag):
+    def _get_names(self, element: element.Tag):
         return [name.text.replace("•", "").replace("@", "").strip() for name in
                 element.find_all('span', {'class': 'team-name'})]
 
-    def _get_odds(self, element: bs4.element.Tag):
+    def _get_odds(self, element: element.Tag):
         correct_market = element.find_all('div', {'class': 'details-market'})[-1]
         return [float(odd.text.strip()) for odd in correct_market.find_all('a', {'class': 'com-bet-button'})]
 
-    def _get_link(self, element: bs4.element.Tag):
+    def _get_link(self, element: element.Tag):
         return self._base_url + element.find('a', {'class': 'event-link'})['href'].strip()
 
-    def _get_date(self, element: bs4.element.Tag):
+    def _get_date(self, element: element.Tag):
         date = element.find('span', {'class': 'date'})
 
         if not date:

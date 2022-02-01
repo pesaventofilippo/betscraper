@@ -1,10 +1,10 @@
+import re, requests
+from typing import List
+from urllib.parse import urlencode
+from datetime import datetime, timedelta
+
 from modules.bet_errors import SportNotImplementedError, TokenNotFoundError
 from modules.bet_types import Bet
-from urllib.parse import urlencode
-from typing import List
-import requests
-from datetime import datetime, timedelta
-import re
 
 
 class Bwin:

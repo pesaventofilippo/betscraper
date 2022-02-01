@@ -1,6 +1,7 @@
+import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-import re
+
 
 @dataclass
 class Bet:

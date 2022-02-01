@@ -1,8 +1,9 @@
+import requests
+from typing import List
+from datetime import datetime
+
 from modules.bet_errors import SportNotImplementedError
 from modules.bet_types import Bet
-from typing import List
-import requests
-from datetime import datetime
 
 
 class NetBet:

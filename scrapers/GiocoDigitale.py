@@ -1,10 +1,10 @@
-from modules.bet_errors import SportNotImplementedError, TokenNotFoundError
-from modules.bet_types import Bet
-from urllib.parse import urlencode
+import re, requests
 from typing import List
-import requests
+from urllib.parse import urlencode
 from datetime import datetime, timedelta
-import re
+
+from modules.bet_types import Bet
+from modules.bet_errors import SportNotImplementedError, TokenNotFoundError
 
 
 class GiocoDigitale:
