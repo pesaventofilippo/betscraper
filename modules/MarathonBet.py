@@ -18,7 +18,7 @@ class MarathonBet:
 
         self._base_url = "https://www.marathonbet.it"
 
-    def _get_quotes(self, element: bs4.element.Tag) -> List[str]:
+    def _get_quotes(self, element: bs4.element.Tag) -> List[float]:
         quotes = element.find_all("td", {"class": "price"})
         return [float(quote.text.strip()) for quote in quotes]
 
