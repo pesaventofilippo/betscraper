@@ -11,9 +11,6 @@ class Bet:
     start_time: datetime
     link: str
     sport: str
-
-    # Mercati:
-    # [TAT, TAT-H, 1X2, SES, OU05, OU15, OU25, OU35, DC, 1TOU05, 1TOU15, HM, SB, 1SB, TMG, GHB, NSIM] -> WilliamHill
     market: str
     website: str
 

@@ -44,28 +44,23 @@ class WilliamHill:
 
     def get_tennis_quotes(self) -> list[Bet]:
         """Questa funzione raccoglie le quotazioni da William Hills per tennis"""
-        # markets: list[str] = ['headlinemarket', 'set-betting', '1st-set-betting', 'total-match-games', 'game-handicap-betting', 'number-of-sets-in-match']
-        markets: list[str] = ['headlinemarket']
+        markets: list[str] = ['headlinemarket', 'total-match-games']
         bet_markets: dict[str, str] = {
-            'headlinemarket': 'HM',
-            'set-betting': 'SB',
-            '1st-set-betting': '1SB',
-            'total-match-games': 'TMG',
-            'game-handicap-betting': 'GHB',
-            'number-of-sets-in-match': 'NSIM',
+            'headlinemarket': '1X2',
+            'total-match-games': 'UO', # UO[NUMERO]
         }
-        # ! TODO: Controllare che funzionino tutte, da valutare se salvarsi l'eta del total-match-games per matchare meglio
         bets_list: list[Bet] = []
         def get_market_matches(market: str) -> list[Bet]:
             """Questa funzione raccoglie le quotazioni da William Hills per tennis, dato un mercato"""
-            self.driver.get(f'https://sports.williamhill.it/betting/it-it/tennis/matches/competition/today/{market[0]}')
+            self.driver.get(f'https://sports.williamhill.it/betting/it-it/tennis/matches/competition/today/{market}')
             wait(0.5)
             events = WebDriverWait(self.driver, 10).until(
                 EC.visibility_of_any_elements_located((By.CLASS_NAME, 'event')))
             parsed_list: list[Bet] = []
             for event in events:
                 try:
-                    date: str = event.get_attribute('data-startdatetime')
+                    if bet_markets[market] == 'UO': date: str = event.find_element(By.TAG_NAME, 'time').get_attribute('datetime')
+                    else: date: str = event.get_attribute('data-startdatetime')
                     parsed_date: datetime = datetime.strptime(date.split('+')[0], '%Y-%m-%dT%H:%M:%S') + timedelta(hours=1)
                     name: str = event.find_elements(By.CLASS_NAME, "btmarket__link-name")[1].text
                     odds_buttons: list = event.find_elements(By.TAG_NAME, "button")
@@ -75,11 +70,18 @@ class WilliamHill:
                     for odd in odds_buttons:
                         if odd.text == '': odd_err = True
                     if odd_err: continue
-                    for odd in odds_buttons: odds.append(float(odd.text))
+                    uo_num: str = ''
+                    if bet_markets[market] == 'UO':
+                        for odd in odds_buttons:
+                            odds.append(float(odd.text.split(' ')[1]))
+                        uo_num = str(int(float(odds_buttons[0].text.split(' ')[0].strip('(').strip(')'))*10.0))
+                    else:
+                        for odd in odds_buttons: odds.append(float(odd.text))
                     if len(odds) < 2 or name == '': continue
-                    if Bet(name, odds, parsed_date, link, 'tennis', bet_markets[market], 'WilliamHill').check_integrity():
-                        parsed_list.append(Bet(name, odds, parsed_date, link, 'tennis', bet_markets[market], 'WilliamHill'))
-                except:
+                    if Bet(name, odds, parsed_date, link, 'tennis', ''.join([bet_markets[market], uo_num]), 'WilliamHill').check_integrity():
+                        parsed_list.append(Bet(name, odds, parsed_date, link, 'tennis', ''.join([bet_markets[market], uo_num]), 'WilliamHill'))
+                except Exception as e:
+                    print(e)
                     pass
             return parsed_list
         for market in markets: bets_list += get_market_matches(market)
@@ -87,35 +89,26 @@ class WilliamHill:
 
     def get_football_quotes(self) -> list[Bet]:
         """Questa funzione raccoglie le quotazioni da William Hills per football"""
-        # ? Ora raccolgo tutti i bet, che sono i settimanali + quelli tra 7+ giorni,
-        # tabs: list[str] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'future']
-        tabs: list[str] = ['today']
-        markets: list[str] = ['esito-finale-1x2',
-                            'segneranno-entrambe-le-squadre',
-                            'overunder-05-goal',
-                            'overunder-15-goal',
-                            'overunder-25-goal',
-                            'overunder-35-goal',
-                            'doppia-chance',
-                            '1-tempo-overunder-05-goal',
-                            '1-tempo-overunder-15-goal']
+        markets: list[str] = [
+            'esito-finale-1x2',
+            'overunder-05-goal',
+            'overunder-15-goal',
+            'overunder-25-goal',
+            'overunder-35-goal',
+        ]
         bet_markets: dict(str, str) = {
             'esito-finale-1x2': '1X2',
-            'segneranno-entrambe-le-squadre': 'SES',
             'overunder-05-goal': 'OU05',
             'overunder-15-goal': 'OU15',
             'overunder-25-goal': 'OU25',
             'overunder-35-goal': 'OU35',
-            'doppia-chance': 'DC',
-            '1-tempo-overunder-05-goal': '1TOU05',
-            '1-tempo-overunder-15-goal': '1TOU15',
         }
-        def get_tab_matches(day: str, market: str = 'esito-finale-1x2') -> list[Bet]:
+        def get_tab_matches(market: str) -> list[Bet]:
             """Questa funzione raccoglie tutti i match da una tab specifica"""
             self.driver.get(
-                f'https://sports.williamhill.it/betting/it-it/football/matches/competition/{day}/{market}')
+                f'https://sports.williamhill.it/betting/it-it/football/matches/competition/today/{market}')
             wait(0.5)
-            sections = WebDriverWait(self.driver, 10).until(EC.visibility_of_any_elements_located(
+            sections = WebDriverWait(self.driver, 10).until(EC.presence_of_all_elements_located(
                 (By.XPATH, '//div[contains(@data-test-id, "CollapsibleContent")]')))
             last_date: str = ""
             parsed_matches: list[Bet] = []
@@ -161,26 +154,26 @@ class WilliamHill:
             return parsed_matches
 
         parsed_list: list[Bet] = []
-        for tab in tabs: parsed_list += get_tab_matches(tab, 'esito-finale-1x2')
+        for market in markets: parsed_list += get_tab_matches(market)
         return parsed_list
 
     def get_basketball_quotes(self) -> list[Bet]:
         """Questa funzione raccoglie le quotazioni da William Hills per basketball"""
         self.driver.get("https://sports.williamhill.it/betting/it-it/pallacanestro/matches/competition/today")
         wait(0.5)
-        events = WebDriverWait(self.driver, 10).until(EC.visibility_of_any_elements_located(
+        events = WebDriverWait(self.driver, 10).until(EC.presence_of_all_elements_located(
             (By.CLASS_NAME, "event")))
         parsed_list: list[Bet] = []
         for event in events:
             try:
-                market: str = 'TAT' # ? Testa A Testa
+                market: str = '1X2' # ? Testa A Testa
                 date: str = event.get_attribute('data-startdatetime')
                 parsed_date: datetime = datetime.strptime(date.split('+')[0], '%Y-%m-%dT%H:%M:%S') + timedelta(hours=1)
                 name: str = event.find_elements(By.CLASS_NAME, "btmarket__link-name")[1].text
                 odds_buttons: list = event.find_elements(By.TAG_NAME, "button")
                 try:
                     _ = odds_buttons.find_elements(By.CLASS_NAME, "selectionhandicap")
-                    market = 'TAT-H' # ? Testa A Testa Handicap Live
+                    market = '1X2-H' # ? Testa A Testa Handicap Live
                 except:
                     pass
                 link: str = event.find_element(By.TAG_NAME, "a").get_attribute('href')
@@ -206,7 +199,7 @@ class WilliamHill:
 def main() -> None:
     """Questa è la funzione principale che gestisce lo scraping dei dati da William Hill"""
     wh: WilliamHill = WilliamHill()
-    quotes: list[Bet] = wh.get_quotes('football')
+    quotes: list[Bet] = wh.get_quotes('tennis')
     for quote in quotes:
         print("------------------------------------------------------")
         print(quote)
