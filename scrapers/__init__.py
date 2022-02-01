@@ -1,0 +1,7 @@
+from scrapers.BetFair import BetFair
+from scrapers.Bwin import Bwin
+from scrapers.BetWay import BetWay
+from scrapers.GiocoDigitale import GiocoDigitale
+from scrapers.MarathonBet import MarathonBet
+from scrapers.NetBet import NetBet
+from scrapers.WilliamHill import WilliamHill

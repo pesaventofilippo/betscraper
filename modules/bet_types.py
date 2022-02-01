@@ -23,16 +23,15 @@ class Bet:
     def __eq__(self, other) -> bool:
         """Questo metodo ritorna True se i token sono uguali"""
         if type(other) is not Bet: raise TypeError("You can't compare a Bet with a different type")
-        return (self.get_token() == other.get_token() and not self.__ne__(other))
+        return self.get_token() == other.get_token() and not self.__ne__(other)
 
     def __ne__(self, other) -> bool:
         """Questo metodo ritorna True se i token sono diversi"""
-        return ((not self._check_similar_datetimes(other)) or self.sport != other.sport or self.market != other.market)
+        return (not self._check_similar_datetimes(other)) or self.sport != other.sport or self.market != other.market
 
     def _check_similar_datetimes(self, other) -> bool:
         """"Questo metodo ritorna True se le date/orari delle due partite sono simili"""
-        return (self.start_time < other.start_time + timedelta(minutes=30)
-                and self.start_time > other.start_time - timedelta(minutes=30))
+        return other.start_time + timedelta(minutes=30) > self.start_time > other.start_time - timedelta(minutes=30)
 
     def check_integrity(self) -> bool:
         """Questo metodo controlla l'integrità dell'oggetto"""

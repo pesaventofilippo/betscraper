@@ -1,7 +1,6 @@
 import re
 import time
-from time import sleep as wait
-from datetime import datetime, date, timedelta
+from datetime import datetime
 
 from selenium.webdriver.remote.webelement import WebElement
 
