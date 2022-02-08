@@ -48,7 +48,7 @@ class Bet:
         print(str(self))
     
     def get_token(self) -> list[str]:
-        forbidden_tokens = ["calcio"]
+        forbidden_tokens = ["calcio", "town", "city"]
         """"Questo metodo ritorna la lista di token associata all'oggetto Bet"""
         r = re.compile(r'\w\.')
         r1 = re.compile(r'\([A-Z]+\)')
